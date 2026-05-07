@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users,FileText, LayoutDashboard, CheckSquare, Activity, Menu, X, Trash2, UserPlus, BadgeInfo, Building2, FolderOpen, Receipt } from 'lucide-react';
+import { Users,FileText, LayoutDashboard, CheckSquare, Activity, Menu, X, Trash2, UserPlus, BadgeInfo, Building2, FolderOpen, Receipt , Server , LogOut, LineChart } from 'lucide-react';
 import { getEmployees, addEmployee, deleteEmployee } from '../services/api';
 import { Link } from 'react-router-dom';
 
@@ -40,6 +40,11 @@ const AdminEmployees = () => {
       } catch (err) { alert('Failed'); }
     }
   };
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    window.location.href = '/';
+  };
+
 
   return (
     <div className="flex min-h-screen bg-gray-900 text-gray-100 font-sans">
@@ -52,6 +57,7 @@ const AdminEmployees = () => {
         </div>
         <ul className="space-y-2 flex-1">
           <Link to="/admin/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LayoutDashboard size={20} /><span>Dashboard</span></Link>
+          <Link to="/admin/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LineChart size={20} /><span className="font-medium text-sm">Analytics</span></Link>
           <Link to="/admin/tasks" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><CheckSquare size={20} /><span>Tasks</span></Link>
           <Link to="/admin/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 cursor-pointer"><Users size={20} /><span>Employees</span></Link>
           <Link to="/admin/employee-profiles" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><BadgeInfo size={20} /><span className="font-medium text-sm">Profiles</span></Link>
@@ -59,7 +65,15 @@ const AdminEmployees = () => {
           <Link to="/admin/clients" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Building2 size={20} /><span className="font-medium text-sm">Clients</span></Link>
           <Link to="/admin/projects" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><FolderOpen size={20} /><span className="font-medium text-sm">Projects</span></Link>
           <Link to="/admin/invoices" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Receipt size={20} /><span className="font-medium text-sm">Invoices</span></Link>
+          <Link to="/admin/services" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Server size={20} /><span className="font-medium text-sm">Services</span></Link>
         </ul>
+        <div className="bg-gray-800 p-4 rounded-xl mt-auto">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold">A</div>
+            <div><p className="text-sm font-semibold text-white">Admin</p><p className="text-xs text-indigo-400">Super Admin</p></div>
+          </div>
+          <button onClick={handleLogout} className="flex items-center gap-2 text-gray-400 hover:text-red-400 text-sm w-full transition-colors"><LogOut size={16} /> Sign out</button>
+        </div>
       </aside>
 
       <main className="flex-1 lg:ml-64 p-4 md:p-8 relative">

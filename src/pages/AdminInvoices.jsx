@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  LayoutDashboard, BadgeInfo, CheckSquare, Users, LogOut, Activity, X, Menu,
+import { LayoutDashboard, BadgeInfo, CheckSquare, Users, LogOut, Activity, X, Menu,
   FileText, Plus, Search, Edit2, Trash2, FolderOpen, Building2, Receipt,
   Download, PlusCircle, MinusCircle, CheckCircle, AlertCircle
-} from 'lucide-react';
+, Server, LineChart } from 'lucide-react';
 import { getInvoices, createInvoice, updateInvoice, deleteInvoice, getProjects, getClients, downloadInvoicePDF } from '../services/api';
+import Loader from '../components/Loader';
 
 const STATUS_COLORS = {
   'draft': 'bg-gray-500/10 text-gray-400 border-gray-500/20',
@@ -208,6 +208,7 @@ const AdminInvoices = () => {
         </div>
         <ul className="space-y-2 flex-1">
           <Link to="/admin/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LayoutDashboard size={20} /><span className="font-medium text-sm">Dashboard</span></Link>
+          <Link to="/admin/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LineChart size={20} /><span className="font-medium text-sm">Analytics</span></Link>
           <Link to="/admin/tasks" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><CheckSquare size={20} /><span className="font-medium text-sm">Tasks</span></Link>
           <Link to="/admin/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Users size={20} /><span className="font-medium text-sm">Employees</span></Link>
           <Link to="/admin/employee-profiles" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><BadgeInfo size={20} /><span className="font-medium text-sm">Profiles</span></Link>
@@ -215,6 +216,7 @@ const AdminInvoices = () => {
           <Link to="/admin/clients" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Building2 size={20} /><span className="font-medium text-sm">Clients</span></Link>
           <Link to="/admin/projects" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><FolderOpen size={20} /><span className="font-medium text-sm">Projects</span></Link>
           <Link to="/admin/invoices" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 cursor-pointer"><Receipt size={20} /><span className="font-medium text-sm">Invoices</span></Link>
+          <Link to="/admin/services" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Server size={20} /><span className="font-medium text-sm">Services</span></Link>
         </ul>
         <div className="bg-gray-800 p-4 rounded-xl mt-auto">
           <div className="flex items-center gap-3 mb-3">
@@ -240,6 +242,26 @@ const AdminInvoices = () => {
           </button>
         </header>
 
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+          {['draft', 'sent', 'paid', 'overdue', 'cancelled'].map(s => {
+            const accentColorMap = {
+              'draft': 'bg-gray-500',
+              'sent': 'bg-blue-500',
+              'paid': 'bg-green-500',
+              'overdue': 'bg-red-500',
+              'cancelled': 'bg-amber-500'
+            };
+            return (
+              <div key={s} className="bg-gray-800/50 border border-gray-700 p-6 rounded-2xl relative overflow-hidden">
+                <div className={`absolute top-0 left-0 w-full h-1 ${accentColorMap[s]}`} />
+                <h3 className="text-3xl font-bold text-white mb-1">{invoices.filter(i => i.status === s).length}</h3>
+                <p className="text-gray-400 text-sm capitalize">{s}</p>
+              </div>
+            );
+          })}
+        </div>
+
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="relative flex-1">
@@ -260,7 +282,7 @@ const AdminInvoices = () => {
 
         {/* Invoices List */}
         {loading ? (
-          <p className="text-center text-gray-400 mt-20">Loading...</p>
+          <div className="flex justify-center items-center py-32"><Loader /></div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">

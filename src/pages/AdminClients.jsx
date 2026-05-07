@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  LayoutDashboard, BadgeInfo, CheckSquare, Users, LogOut, Activity, X, Menu,
+import { LayoutDashboard, BadgeInfo, CheckSquare, Users, LogOut, Activity, X, Menu,
   FileText, Plus, Search, Edit2, Trash2, Building2, Mail, Phone, MapPin, FolderOpen, Receipt
-} from 'lucide-react';
-import { getClients, createClient, updateClient, deleteClient } from '../services/api';
+, Server, LineChart } from 'lucide-react';
+import { getClients, createClient, updateClient, deleteClient, getProjects, getInvoices } from '../services/api';
+import Loader from '../components/Loader';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', company: '', address: '', status: 'active', notes: '' };
 
@@ -105,6 +105,7 @@ const AdminClients = () => {
         </div>
         <ul className="space-y-2 flex-1">
           <Link to="/admin/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LayoutDashboard size={20} /><span className="font-medium text-sm">Dashboard</span></Link>
+          <Link to="/admin/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LineChart size={20} /><span className="font-medium text-sm">Analytics</span></Link>
           <Link to="/admin/tasks" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><CheckSquare size={20} /><span className="font-medium text-sm">Tasks</span></Link>
           <Link to="/admin/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Users size={20} /><span className="font-medium text-sm">Employees</span></Link>
           <Link to="/admin/employee-profiles" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><BadgeInfo size={20} /><span className="font-medium text-sm">Profiles</span></Link>
@@ -112,6 +113,7 @@ const AdminClients = () => {
           <Link to="/admin/clients" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 cursor-pointer"><Building2 size={20} /><span className="font-medium text-sm">Clients</span></Link>
           <Link to="/admin/projects" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><FolderOpen size={20} /><span className="font-medium text-sm">Projects</span></Link>
           <Link to="/admin/invoices" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Receipt size={20} /><span className="font-medium text-sm">Invoices</span></Link>
+          <Link to="/admin/services" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Server size={20} /><span className="font-medium text-sm">Services</span></Link>
         </ul>
         <div className="bg-gray-800 p-4 rounded-xl mt-auto">
           <div className="flex items-center gap-3 mb-3">
@@ -167,7 +169,7 @@ const AdminClients = () => {
 
         {/* Client Cards */}
         {loading ? (
-          <p className="text-center text-gray-400 mt-20">Loading...</p>
+          <div className="flex justify-center items-center py-32"><Loader /></div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -178,7 +180,7 @@ const AdminClients = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {filtered.map(client => (
-              <div key={client._id} className="bg-gray-800/50 border border-gray-700 rounded-2xl p-6 hover:border-indigo-500/50 transition-all group">
+              <div key={client._id} className="bg-gray-800/50 border border-gray-700 rounded-2xl p-6 group hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">

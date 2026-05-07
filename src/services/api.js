@@ -57,4 +57,11 @@ export const updateInvoice = (id, data) => API.put(`/invoices/${id}`, data);
 export const deleteInvoice = (id) => API.delete(`/invoices/${id}`);
 export const downloadInvoicePDF = (id) => API.get(`/invoices/${id}/download`, { responseType: 'blob' });
 
+// Services
+export const getServices = () => API.get('/services');
+export const getServiceById = (id) => API.get(`/services/${id}`);
+export const createService = (data) => API.post('/services', data);
+export const updateService = (id, data) => API.put(`/services/${id}`, data);
+export const deleteService = (id) => API.delete(`/services/${id}`);
+
 export default API;

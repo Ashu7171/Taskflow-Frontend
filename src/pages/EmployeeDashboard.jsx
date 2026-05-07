@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutDashboard, Bell, LogOut, Clock, AlertCircle, CheckCircle, Calendar, Search, CheckSquare, Menu, X, FileText } from 'lucide-react';
 import { getMyTasks, updateTaskStatus } from '../services/api';
+import Loader from '../components/Loader';
 
 const EmployeeDashboard = () => {
   const [user, setUser] = useState(null);
@@ -170,7 +171,9 @@ const EmployeeDashboard = () => {
           </div>
         </header>
 
-        {loading ? <p className="text-center text-gray-400 mt-20">Loading your tasks...</p> : (
+        {loading ? (
+          <div className="flex justify-center items-center py-32"><Loader /></div>
+        ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
               <div className="bg-gray-800/50 border border-gray-700 p-4 md:p-6 rounded-2xl"><div className="flex items-center justify-between mb-2"><p className="text-gray-400 text-xs md:text-sm">Total Tasks</p><LayoutDashboard size={18} className="text-indigo-400" /></div><p className="text-2xl md:text-3xl font-bold text-white">{stats.total}</p></div>

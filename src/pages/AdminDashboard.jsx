@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutDashboard, BadgeInfo, CheckSquare, Users, Bell, Plus, LogOut, Activity, X, Menu, FileText, Building2, FolderOpen, Receipt } from 'lucide-react';
+import { LayoutDashboard, BadgeInfo, CheckSquare, Users, Bell, Plus, LogOut, Activity, X, Menu, FileText, Building2, FolderOpen, Receipt, Server, AlertCircle, LineChart } from 'lucide-react';
+
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getTasks, createTask, getEmployees } from '../services/api';
+import Loader from '../components/Loader';
 
 const AdminDashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [formData, setFormData] = useState({ title: '', description: '', assignedTo: '', priority: 'medium', deadline: '' });
 
   useEffect(() => {
     loadData();
@@ -57,19 +57,7 @@ const AdminDashboard = () => {
     return { name: emp.name, Assigned: assigned, Completed: completed };
   });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.assignedTo) { alert("Please select an employee"); return; }
-    try {
-      await createTask(formData);
-      setIsModalOpen(false);
-      setFormData({ title: '', description: '', assignedTo: '', priority: 'medium', deadline: '' });
-      loadData();
-    } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.msg || 'Failed to create task');
-    }
-  };
+  const overdueTasks = tasks.filter(t => t.status !== 'done' && new Date(t.deadline) < new Date());
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -103,6 +91,7 @@ const AdminDashboard = () => {
         </div>
         <ul className="space-y-2 flex-1">
           <Link to="/admin/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 cursor-pointer"><LayoutDashboard size={20} /><span className="font-medium text-sm">Dashboard</span></Link>
+          <Link to="/admin/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><LineChart size={20} /><span className="font-medium text-sm">Analytics</span></Link>
           <Link to="/admin/tasks" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><CheckSquare size={20} /><span className="font-medium text-sm">Tasks</span></Link>
           <Link to="/admin/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Users size={20} /><span className="font-medium text-sm">Employees</span></Link>
           <Link to="/admin/employee-profiles" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><BadgeInfo size={20} /><span className="font-medium text-sm">Profiles</span></Link>
@@ -110,6 +99,7 @@ const AdminDashboard = () => {
           <Link to="/admin/clients" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Building2 size={20} /><span className="font-medium text-sm">Clients</span></Link>
           <Link to="/admin/projects" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><FolderOpen size={20} /><span className="font-medium text-sm">Projects</span></Link>
           <Link to="/admin/invoices" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Receipt size={20} /><span className="font-medium text-sm">Invoices</span></Link>
+          <Link to="/admin/services" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Server size={20} /><span className="font-medium text-sm">Services</span></Link>
         </ul>
         <div className="bg-gray-800 p-4 rounded-xl mt-auto">
           <div className="flex items-center gap-3 mb-3">
@@ -127,14 +117,11 @@ const AdminDashboard = () => {
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 bg-gray-800 rounded-lg"><Menu size={24} /></button>
             <h2 className="text-xl md:text-2xl font-bold text-white">Admin Dashboard</h2>
           </div>
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <button onClick={() => setIsModalOpen(true)} className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 transition-all shadow-lg shadow-indigo-500/20 whitespace-nowrap">
-              <Plus size={18} /> New Task
-            </button>
-          </div>
         </header>
 
-        {loading ? <p className="text-center text-gray-400 mt-20">Loading...</p> : (
+        {loading ? (
+          <div className="flex justify-center items-center py-32"><Loader /></div>
+        ) : (
           <>
             {/* Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -205,6 +192,64 @@ const AdminDashboard = () => {
               </div>
             </div>
 
+            {/* Overdue Tasks Table */}
+            <div className="bg-red-900/10 border border-red-500/30 rounded-2xl overflow-hidden mb-8 shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+              <div className="p-6 border-b border-red-500/20 flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-red-400 flex items-center gap-2"><AlertCircle size={20} /> Overdue Tasks</h3>
+                <span className="bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">{overdueTasks.length} Overdue</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left min-w-[600px]">
+                  <thead>
+                    <tr className="text-red-300/70 text-xs uppercase tracking-wider border-b border-red-500/20">
+                      <th className="p-4 font-medium">Task</th>
+                      <th className="p-4 font-medium">Assignee</th>
+                      <th className="p-4 font-medium">Priority</th>
+                      <th className="p-4 font-medium">Status</th>
+                      <th className="p-4 font-medium">Due Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-red-500/10">
+                    {overdueTasks.length === 0 ? (
+                       <tr><td colSpan="5" className="p-8 text-center text-red-400/60 font-medium">No overdue tasks! You're all caught up.</td></tr>
+                    ) : overdueTasks.slice(0, 5).map(task => (
+                      <tr key={task._id} className="hover:bg-red-500/5 transition-colors">
+                        <td className="p-4 font-medium text-white">{task.title}</td>
+                        <td className="p-4">
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-red-500 to-orange-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                              {(task.assignedTo?.name || 'U')[0].toUpperCase()}
+                            </div>
+                            <span className="text-gray-300 text-sm">{task.assignedTo?.name || 'Unknown'}</span>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                            task.priority === 'high' ? 'bg-red-500/20 text-red-300 border-red-500/30' :
+                            task.priority === 'medium' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
+                            'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                          }`}>{task.priority}</span>
+                        </td>
+                        <td className="p-4">
+                          <span className={`flex items-center gap-1.5 text-xs font-semibold ${
+                            task.status === 'in-progress' ? 'text-indigo-300' : 'text-gray-400'
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${
+                              task.status === 'in-progress' ? 'bg-indigo-400' : 'bg-gray-400'
+                            }`} />
+                            {task.status}
+                          </span>
+                        </td>
+                        <td className="p-4 text-red-400 font-semibold text-sm whitespace-nowrap">
+                          {new Date(task.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             {/* Recent Tasks Table */}
             <div className="bg-gray-800/50 border border-gray-700 rounded-2xl overflow-hidden">
               <div className="p-6 border-b border-gray-700 flex justify-between items-center">
@@ -263,28 +308,6 @@ const AdminDashboard = () => {
               </div>
             </div>
           </>
-        )}
-
-        {/* Create Task Modal */}
-        {isModalOpen && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-gray-800 rounded-2xl w-full max-w-lg border border-gray-700 shadow-2xl">
-              <div className="p-6 border-b border-gray-700 flex justify-between items-center">
-                <h3 className="text-xl font-bold text-white">Create New Task</h3>
-                <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white"><X size={24} /></button>
-              </div>
-              <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                <div><label className="block text-gray-400 text-sm mb-1">Title</label><input type="text" required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2.5 text-white focus:border-indigo-500 outline-none" /></div>
-                <div><label className="block text-gray-400 text-sm mb-1">Description</label><textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2.5 text-white focus:border-indigo-500 outline-none h-24 resize-none" /></div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div><label className="block text-gray-400 text-sm mb-1">Assign To</label><select required value={formData.assignedTo} onChange={e => setFormData({...formData, assignedTo: e.target.value})} className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2.5 text-white focus:border-indigo-500 outline-none"><option value="">Select Employee</option>{employees.map(emp => <option key={emp._id || emp.id} value={emp._id || emp.id}>{emp.name}</option>)}</select></div>
-                  <div><label className="block text-gray-400 text-sm mb-1">Priority</label><select value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})} className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2.5 text-white focus:border-indigo-500 outline-none"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
-                </div>
-                <div><label className="block text-gray-400 text-sm mb-1">Deadline</label><input type="date" required value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})} className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2.5 text-white focus:border-indigo-500 outline-none" /></div>
-                <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl mt-4">Create Task</button>
-              </form>
-            </div>
-          </div>
         )}
       </main>
     </div>

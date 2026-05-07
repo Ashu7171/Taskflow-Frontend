@@ -12,6 +12,8 @@ import EmployeeDocumentation from './pages/EmployeeDocumentation';
 import AdminClients from './pages/AdminClients';
 import AdminProjects from './pages/AdminProjects';
 import AdminInvoices from './pages/AdminInvoices';
+import AdminServices from './pages/AdminServices';
+import AdminAnalytics from './pages/AdminAnalytics';
 
 const ProtectedRoute = ({ children, allowedRole }) => {
   const user = JSON.parse(localStorage.getItem('user'));
@@ -34,6 +36,7 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
+        <Route path="/admin/analytics" element={<ProtectedRoute allowedRole="admin"><AdminAnalytics /></ProtectedRoute>} />
         <Route path="/admin/tasks" element={<ProtectedRoute allowedRole="admin"><AdminTasks /></ProtectedRoute>} />
         <Route path="/admin/employees" element={<ProtectedRoute allowedRole="admin"><AdminEmployees /></ProtectedRoute>} />
         <Route path="/admin/employee-profiles" element={<AdminEmployeeProfiles />} />
@@ -41,6 +44,7 @@ function App() {
         <Route path="/admin/clients" element={<ProtectedRoute allowedRole="admin"><AdminClients /></ProtectedRoute>} />
         <Route path="/admin/projects" element={<ProtectedRoute allowedRole="admin"><AdminProjects /></ProtectedRoute>} />
         <Route path="/admin/invoices" element={<ProtectedRoute allowedRole="admin"><AdminInvoices /></ProtectedRoute>} />
+        <Route path="/admin/services" element={<ProtectedRoute allowedRole="admin"><AdminServices /></ProtectedRoute>} />
 
 
         <Route 
