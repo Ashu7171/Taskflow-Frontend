@@ -9,6 +9,11 @@ const EmployeeDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([
+    { id: 1, title: 'Welcome to TaskFlow', message: 'Your account has been setup successfully.', time: 'Just now', unread: true },
+    { id: 2, title: 'New Task Assigned', message: 'You have been assigned a new task: Complete UI Design.', time: '2 hours ago', unread: true }
+  ]);
 
   useEffect(() => {
     const userData = JSON.parse(localStorage.getItem('user'));
@@ -92,7 +97,9 @@ const EmployeeDashboard = () => {
         </div>
         <ul className="space-y-2 flex-1">
           <li className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 cursor-pointer"><LayoutDashboard size={20} /><span>My Dashboard</span></li>
-          <li className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Bell size={20} /><span>Notifications</span></li>
+          <li onClick={() => setShowNotifications(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><Bell size={20} /><span>Notifications</span>
+            {notifications.filter(n => n.unread).length > 0 && <span className="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{notifications.filter(n => n.unread).length}</span>}
+          </li>
           <Link to="/employee/documentation" className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer transition-all"><FileText size={20} /><span className="font-medium text-sm">Documentation</span></Link>
         </ul>
         {user && (
@@ -106,15 +113,60 @@ const EmployeeDashboard = () => {
         )}
       </aside>
 
-      <main className="flex-1 lg:ml-64 p-4 md:p-8">
+      <main className="flex-1 lg:ml-64 p-4 md:p-8 relative">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 md:mb-8">
           <div className="flex items-center gap-4">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 bg-gray-800 rounded-lg"><Menu size={24} /></button>
             <div><h2 className="text-xl md:text-2xl font-bold text-white">My Tasks</h2><p className="text-gray-400 text-sm mt-1 hidden sm:block">Track and manage your assigned tasks</p></div>
           </div>
-          <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-3 w-full md:w-auto relative">
             <div className="relative flex-1 md:flex-initial"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} /><input type="text" placeholder="Search tasks..." className="bg-gray-800 border border-gray-700 rounded-xl py-2 pl-10 pr-4 text-sm text-gray-300 focus:outline-none focus:border-indigo-500 w-full md:w-64" /></div>
-            <button className="p-2.5 bg-gray-800 border border-gray-700 rounded-xl hover:bg-gray-700 relative flex-shrink-0"><Bell size={20} className="text-gray-300" /><span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full"></span></button>
+            
+            {/* Notification Bell */}
+            <div className="relative">
+              <button onClick={() => setShowNotifications(!showNotifications)} className="p-2.5 bg-gray-800 border border-gray-700 rounded-xl hover:bg-gray-700 relative flex-shrink-0 transition-all">
+                <Bell size={20} className="text-gray-300" />
+                {notifications.filter(n => n.unread).length > 0 && <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full"></span>}
+              </button>
+              
+              {/* Notifications Dropdown Panel */}
+              {showNotifications && (
+                <div className="absolute right-0 mt-2 w-80 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl z-50 overflow-hidden transform origin-top-right transition-all">
+                  <div className="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800/80 backdrop-blur-sm">
+                    <h3 className="font-bold text-white">Notifications</h3>
+                    <button onClick={() => setShowNotifications(false)} className="text-gray-400 hover:text-white"><X size={18} /></button>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="p-6 text-center text-gray-400">
+                        <Bell className="mx-auto mb-2 opacity-20" size={32} />
+                        <p className="text-sm">No new notifications</p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-gray-700">
+                        {notifications.map(n => (
+                          <div key={n.id} className={`p-4 hover:bg-gray-700/50 transition-colors cursor-pointer ${n.unread ? 'bg-indigo-500/5' : ''}`}>
+                            <div className="flex justify-between items-start mb-1">
+                              <h4 className={`text-sm font-semibold ${n.unread ? 'text-indigo-400' : 'text-gray-300'}`}>{n.title}</h4>
+                              <span className="text-xs text-gray-500">{n.time}</span>
+                            </div>
+                            <p className="text-sm text-gray-400 leading-snug">{n.message}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3 border-t border-gray-700 text-center bg-gray-800">
+                    <button 
+                      onClick={() => setNotifications(notifications.map(n => ({ ...n, unread: false })))}
+                      className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+                    >
+                      Mark all as read
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

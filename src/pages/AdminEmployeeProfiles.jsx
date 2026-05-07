@@ -154,7 +154,14 @@ const AdminEmployeeProfiles = () => {
                 <tbody className="divide-y divide-gray-700">
                   {employees.length === 0 ? (
                     <tr>
-                      <td colSpan="10" className="p-8 text-center text-gray-500">No employee profiles found.</td>
+                      <td colSpan="10" className="p-8">
+                        <div className="text-center py-10">
+                          <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <BadgeInfo size={32} className="text-gray-600" />
+                          </div>
+                          <p className="text-gray-500 text-lg">No employee profiles found.</p>
+                        </div>
+                      </td>
                     </tr>
                   ) : (
                     employees.map(emp => (

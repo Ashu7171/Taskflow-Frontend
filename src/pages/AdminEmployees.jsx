@@ -85,6 +85,14 @@ const AdminEmployees = () => {
               ))}
             </tbody>
           </table>
+          {employees.length === 0 && (
+            <div className="text-center py-20">
+              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users size={32} className="text-gray-600" />
+              </div>
+              <p className="text-gray-500 text-lg">No employees found.</p>
+            </div>
+          )}
         </div>
 
         {/* Add Employee Modal */}

@@ -201,7 +201,9 @@ const AdminProjects = () => {
           <p className="text-center text-gray-400 mt-20">Loading...</p>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <FolderOpen size={48} className="mx-auto text-gray-700 mb-4" />
+            <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FolderOpen size={32} className="text-gray-600" />
+            </div>
             <p className="text-gray-500">No projects found. Create your first project!</p>
           </div>
         ) : (
